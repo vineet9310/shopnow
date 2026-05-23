@@ -136,6 +136,58 @@ const getProductBySlug = asyncHandler(async (req, res) => {
 // @route   POST /api/products
 // @access  Private/Admin
 const createProduct = asyncHandler(async (req, res) => {
+  // Support both single product creation and bulk array import
+  if (Array.isArray(req.body)) {
+    const productsData = req.body;
+
+    if (productsData.length === 0) {
+      res.status(400);
+      throw new Error('Please provide at least one product payload for bulk import');
+    }
+
+    const productsToInsert = [];
+
+    for (const item of productsData) {
+      const { name, description, price, mrp, category, brand, stock, images, isOnSale, salePrice } = item;
+
+      if (!name || !description || !price || !mrp || !category || !brand || !images || images.length === 0) {
+        res.status(400);
+        throw new Error(`Validation failed for bulk item "${name || 'Unnamed'}" - All required fields must be filled`);
+      }
+
+      // Generate unique slug
+      let slug = createSlug(name);
+      const slugExists = await Product.findOne({ slug });
+      if (slugExists) {
+        slug = `${slug}-${Math.random().toString(36).substring(2, 7)}`;
+      }
+
+      productsToInsert.push({
+        name,
+        slug,
+        description,
+        price: Number(price),
+        mrp: Number(mrp),
+        category,
+        brand,
+        stock: Number(stock) || 0,
+        images,
+        isOnSale: isOnSale !== undefined ? Boolean(isOnSale) : false,
+        salePrice: salePrice !== undefined ? Number(salePrice) : 0,
+        createdBy: req.user._id
+      });
+    }
+
+    const createdProducts = await Product.insertMany(productsToInsert);
+
+    return res.status(201).json({
+      success: true,
+      message: `${createdProducts.length} Products imported successfully in bulk`,
+      data: createdProducts
+    });
+  }
+
+  // Original single product creation logic
   const { name, description, price, mrp, category, brand, stock, images, isOnSale, salePrice } = req.body;
 
   if (!name || !description || !price || !mrp || !category || !brand || !images || images.length === 0) {

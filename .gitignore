@@ -1,0 +1,60 @@
+# ==============================================================================
+# SHOPNOW E-COMMERCE - MASTER GIT IGNORE
+# ==============================================================================
+
+# 1. Bulk Datasets & Raw JSONs (Root Level Only to protect config files)
+/*.json
+/iphone_latest_series.json
+/diverse_bulk_products.json
+/clothing_bulk_products.json
+
+# 2. Environment Variables & Security Credentials
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.example
+
+# 3. Node Dependencies (Clean Workspace)
+node_modules/
+/client/node_modules/
+/server/node_modules/
+
+# 4. Compiled Production Bundles & Build Outputs
+/client/dist/
+/client/build/
+/client/out/
+/client/.svelte-kit/
+/.next/
+/.server/
+
+# 5. Logs, Diagnostics & Temp Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+/logs/
+/server/logs/
+
+# 6. IDEs, Editors & Project Settings
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.eslintcache
+.project
+.classpath
+.settings/
+
+# 7. Operating System Diagnostics
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db

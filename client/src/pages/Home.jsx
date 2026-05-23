@@ -116,6 +116,62 @@ const Home = () => {
   // Filter out any products that have discounts for a "Flash Sale" highlight section
   const discountedProducts = productsResponse?.data?.filter((p) => p.discount > 0) || [];
 
+  // Theme-mapping configuration for premium, highly visual category cards
+  const getCategoryStyles = (slug) => {
+    switch (slug) {
+      case 'spiritual-wellness':
+        return {
+          gradient: 'from-amber-500/[0.03] via-violet-500/[0.03] to-fuchsia-500/[0.03]',
+          borderHover: 'hover:border-violet-300 hover:shadow-[0_20px_40px_rgba(139,92,246,0.06)]',
+          iconBg: 'bg-violet-50 text-violet-600 border-violet-100 shadow-[inset_0_2px_4px_rgba(139,92,246,0.08)]',
+          iconHover: 'group-hover:bg-violet-650 group-hover:text-white group-hover:shadow-[0_0_15px_rgba(139,92,246,0.3)]',
+          tag: 'text-violet-600 bg-violet-50 border-violet-100',
+          arrowColor: 'text-violet-550',
+          desc: 'Authentic Nepali beads, crystals, healing gems & spiritual wellness.'
+        };
+      case 'electronics-gadgets':
+        return {
+          gradient: 'from-blue-500/[0.03] via-cyan-500/[0.03] to-teal-500/[0.03]',
+          borderHover: 'hover:border-cyan-300 hover:shadow-[0_20px_40px_rgba(6,182,212,0.06)]',
+          iconBg: 'bg-cyan-50 text-cyan-600 border-cyan-100 shadow-[inset_0_2px_4px_rgba(6,182,212,0.08)]',
+          iconHover: 'group-hover:bg-cyan-650 group-hover:text-white group-hover:shadow-[0_0_15px_rgba(6,182,212,0.3)]',
+          tag: 'text-cyan-600 bg-cyan-50 border-cyan-100',
+          arrowColor: 'text-cyan-550',
+          desc: 'High-end A18/A19 series smartphones, multi-core processors & tech.'
+        };
+      case 'fashion-apparel':
+        return {
+          gradient: 'from-rose-500/[0.03] via-orange-500/[0.03] to-amber-500/[0.03]',
+          borderHover: 'hover:border-rose-300 hover:shadow-[0_20px_40px_rgba(244,63,94,0.06)]',
+          iconBg: 'bg-rose-50 text-rose-600 border-rose-100 shadow-[inset_0_2px_4px_rgba(244,63,94,0.08)]',
+          iconHover: 'group-hover:bg-rose-650 group-hover:text-white group-hover:shadow-[0_0_15px_rgba(244,63,94,0.3)]',
+          tag: 'text-rose-600 bg-rose-50 border-rose-100',
+          arrowColor: 'text-rose-550',
+          desc: 'Premium designer collections, luxury garments & activewear.'
+        };
+      case 'home-living':
+        return {
+          gradient: 'from-emerald-500/[0.03] via-teal-500/[0.03] to-green-500/[0.03]',
+          borderHover: 'hover:border-emerald-300 hover:shadow-[0_20px_40px_rgba(16,185,129,0.06)]',
+          iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100 shadow-[inset_0_2px_4px_rgba(16,185,129,0.08)]',
+          iconHover: 'group-hover:bg-emerald-650 group-hover:text-white group-hover:shadow-[0_0_15px_rgba(16,185,129,0.3)]',
+          tag: 'text-emerald-600 bg-emerald-50 border-emerald-100',
+          arrowColor: 'text-emerald-550',
+          desc: 'Handcrafted natural soy wax candles & luxury spa aromatics.'
+        };
+      default:
+        return {
+          gradient: 'from-primary-500/[0.03] to-indigo-500/[0.03]',
+          borderHover: 'hover:border-primary-300 hover:shadow-[0_20px_40px_rgba(99,102,241,0.06)]',
+          iconBg: 'bg-primary-50 text-primary-600 border-primary-100 shadow-[inset_0_2px_4px_rgba(99,102,241,0.08)]',
+          iconHover: 'group-hover:bg-primary-650 group-hover:text-white group-hover:shadow-[0_0_15px_rgba(99,102,241,0.3)]',
+          tag: 'text-primary-600 bg-primary-50 border-primary-100',
+          arrowColor: 'text-primary-550',
+          desc: 'Discover our handpicked catalogs & verified collections.'
+        };
+    }
+  };
+
   return (
     <div className="space-y-16 pb-16">
       {/* 1. Hero Showcase Section */}
@@ -382,32 +438,53 @@ const Home = () => {
 
       {/* 2. Dynamic Categories Quick Grid */}
       <section id="categories" className="max-w-7xl mx-auto px-4">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-extrabold text-dark-900 tracking-tight">Shop by Category</h2>
-          <p className="text-sm text-dark-500 mt-1">Select a category circle below to filter active collections</p>
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-black text-dark-900 tracking-tight">Shop by Category</h2>
+          <p className="text-sm text-dark-500 mt-1">Select a category below to explore our verified, authentic collections</p>
         </div>
 
         {categoriesLoading ? (
           <Loader />
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            {categories.map((cat) => (
-              <Link
-                key={cat._id}
-                to={`/products?category=${cat.slug}`}
-                className="glass-card hover:glass-card-hover p-5 bg-white border border-dark-100 flex flex-col items-center gap-3 text-center"
-              >
-                <div className="w-14 h-14 rounded-full bg-primary-50 flex items-center justify-center text-2xl shadow-inner group-hover:scale-110 transition-transform">
-                  {cat.icon || '✨'}
-                </div>
-                <div>
-                  <h4 className="font-bold text-dark-900 text-sm leading-snug">{cat.name}</h4>
-                  <span className="text-[10px] text-primary-500 font-extrabold uppercase mt-1 inline-block">
-                    Browse
-                  </span>
-                </div>
-              </Link>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+            {categories.map((cat) => {
+              const styles = getCategoryStyles(cat.slug);
+              return (
+                <Link
+                  key={cat._id}
+                  to={`/products?category=${cat.slug}`}
+                  className={`group relative overflow-hidden bg-gradient-to-br ${styles.gradient} border border-dark-100 hover:bg-white rounded-3xl p-6 flex flex-col justify-between items-start text-left transition-all duration-500 transform hover:-translate-y-1.5 shadow-sm ${styles.borderHover}`}
+                >
+                  {/* Decorative glowing background halo that expands on hover */}
+                  <div className="absolute -top-12 -right-12 w-28 h-28 bg-white/40 rounded-full blur-xl group-hover:scale-150 transition-all duration-700 pointer-events-none"></div>
+
+                  <div className="space-y-4 w-full relative z-10">
+                    {/* Floating circular icon container */}
+                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border transition-all duration-500 ${styles.iconBg} ${styles.iconHover} group-hover:scale-110 group-hover:rotate-3`}>
+                      {cat.icon || '✨'}
+                    </div>
+
+                    <div className="space-y-1">
+                      <h4 className="font-extrabold text-dark-900 text-base sm:text-lg tracking-tight group-hover:text-primary-650 transition-colors duration-300">
+                        {cat.name}
+                      </h4>
+                      <p className="text-xs text-dark-500 leading-relaxed font-medium">
+                        {styles.desc}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-5 w-full flex justify-between items-center border-t border-dark-50/50 mt-6 relative z-10">
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-0.5 border rounded-full text-[9px] font-black tracking-wider uppercase transition-all duration-500 ${styles.tag}`}>
+                      EXPLORE
+                    </span>
+                    <span className={`w-7 h-7 rounded-full bg-dark-50 border border-dark-100 flex items-center justify-center transition-all duration-300 transform group-hover:translate-x-1 ${styles.arrowColor} group-hover:bg-white group-hover:border-current`}>
+                      <ArrowRight size={13} className="transition-transform group-hover:scale-110" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

@@ -100,6 +100,235 @@ const ProductDetail = () => {
     ? Math.round(((product.mrp - effectivePrice) / product.mrp) * 100) 
     : 0;
 
+  // Dynamic parsing of product highlights/bullets (Amazon/Flipkart style)
+  const parseProductDescription = (desc) => {
+    if (!desc) return { mainText: '', highlights: [], specSections: [] };
+
+    // Smart headers clean-up: insert newlines before known sections if they are joined together
+    let cleanDesc = desc;
+    const headers = [
+      'Product highlights', 'Other Details', 'General', 'Dimensions',
+      'Display Features', 'OS & Processor Features', 'Camera Features',
+      'Connectivity Features', 'Multimedia Features', 'Important Apps',
+      'GPS Type', 'Call Features', 'Sound Enhancements', 'Display Features',
+      'Memory & Storage Features', 'SIM Size', 'Graphics PPI', 'Sensors',
+      'Supported Languages', 'Browser', 'Other Features', 'In The Box',
+      'Model Number', 'Model Name', 'Color', 'Browse Type', 'SIM Type',
+      'Hybrid Sim Slot', 'Touchscreen', 'OTG Compatible', 'Notch Design',
+      'Headset Present', 'Dolby Speakers', 'Phablet', 'Video Call Support',
+      'Speaker Phone', 'Width', 'Depth', 'Height', 'Weight', 'Display Size',
+      'Resolution', 'Resolution Type', 'GPU', 'Display Type', 'Other Display Features',
+      'Operating System', 'Processor Brand', 'Processor Type', 'Processor Core',
+      'Operating Frequency', 'Internal Storage', 'Primary Camera Available',
+      'Primary Camera', 'Primary Camera Features', 'Optical Zoom',
+      'Secondary Camera Available', 'Secondary Camera', 'Secondary Camera Features',
+      'Flash', 'HD Recording', 'Full HD Recording', 'Video Recording',
+      'Video Recording Resolution', 'Digital Zoom', 'Frame Rate', 'Dual Camera Lens',
+      'Network Type', 'Supported Networks', 'Internet Connectivity',
+      'Bluetooth Support', 'Bluetooth Version', 'Wi-Fi', 'Wi-Fi Version',
+      'NFC', 'Map Support', 'GPS Support', 'Audio Formats', 'Video Formats',
+      'Brand', 'Multimedia Features'
+    ];
+
+    headers.forEach(h => {
+      const regex = new RegExp(`([^\\n\\r])(${h})`, 'gi');
+      cleanDesc = cleanDesc.replace(regex, '$1\n$2');
+    });
+
+    const lines = cleanDesc.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    
+    // Check if the description actually contains structured lists or multiple section headers
+    const isStructured = lines.some(l => 
+      l.toLowerCase().includes('product highlights') || 
+      l.toLowerCase().includes('other details') || 
+      lines.length > 10
+    );
+
+    if (!isStructured) {
+      // Normal sentence-based description
+      const sentences = desc
+        .split(/[.\n]/)
+        .map(s => s.trim())
+        .filter(s => s.length > 5);
+      return {
+        mainText: desc,
+        highlights: sentences,
+        specSections: []
+      };
+    }
+
+    const highlights = [];
+    const specSections = [];
+    let currentSection = null;
+    let mainText = '';
+
+    // Major section names
+    const majorSectionHeaders = [
+      'product highlights', 'other details', 'general', 'dimensions',
+      'display features', 'os & processor features', 'camera features',
+      'connectivity features', 'multimedia features', 'memory & storage features',
+      'important apps', 'gps type', 'call features', 'sound enhancements'
+    ];
+
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      const lowerLine = line.toLowerCase();
+
+      // Check if this line is a major section header or ends with a colon
+      const isHeader = majorSectionHeaders.some(h => lowerLine.startsWith(h) || lowerLine.endsWith(h)) || line.endsWith(':');
+      
+      if (isHeader) {
+        const title = line.endsWith(':') ? line.slice(0, -1) : line;
+        currentSection = {
+          title: title,
+          specs: []
+        };
+        specSections.push(currentSection);
+        i++;
+        continue;
+      }
+
+      if (currentSection) {
+        if (currentSection.title.toLowerCase().includes('highlights')) {
+          highlights.push(line);
+        } else {
+          // Key-Value extraction: Key on line i, Value on line i+1
+          const key = line;
+          let val = '';
+          
+          if (i + 1 < lines.length) {
+            const nextLine = lines[i + 1];
+            const isNextHeader = majorSectionHeaders.some(h => nextLine.toLowerCase().includes(h)) || nextLine.endsWith(':');
+            
+            if (!isNextHeader) {
+              val = nextLine;
+              i++;
+              
+              // Skip duplicate repeated values (common in scraped tabular data comparison sheets)
+              if (i + 1 < lines.length) {
+                const nextNextLine = lines[i + 1];
+                if (nextNextLine === val || nextNextLine.toLowerCase() === val.toLowerCase()) {
+                  i++;
+                }
+              }
+            }
+          }
+          
+          if (key && val) {
+            currentSection.specs.push({ name: key, value: val });
+          } else if (key) {
+            currentSection.specs.push({ name: key, value: 'Yes' });
+          }
+        }
+      } else {
+        // Collect preamp/main text
+        if (mainText) mainText += ' ';
+        mainText += line;
+      }
+      i++;
+    }
+
+    return {
+      mainText: mainText || desc.substring(0, 150) + '...',
+      highlights: highlights.length > 0 ? highlights : (mainText ? mainText.split(/[.\n]/).map(s => s.trim()).filter(s => s.length > 5) : []),
+      specSections
+    };
+  };
+
+  const parsedData = parseProductDescription(product?.description);
+  const highlights = parsedData.highlights;
+
+  // Extract key technical spec tokens for premium Amazon/Flipkart badges
+  const getProductBadges = (prod) => {
+    const desc = prod?.description || '';
+    const brand = prod?.brand || '';
+    const name = prod?.name || '';
+    
+    const badges = [];
+    
+    // 1. Display / Size
+    const screenMatch = desc.match(/(\d+(\.\d+)?\s*-?inch)/i);
+    const displayType = desc.match(/(OLED|AMOLED|Retina|IPS|Super Retina|LCD)/i);
+    if (screenMatch) {
+      badges.push({
+        label: 'Display',
+        value: `${screenMatch[0]} ${displayType ? displayType[0] : 'Screen'}`,
+        icon: '📱'
+      });
+    } else if (desc.match(/(candle|wax|burn)/i)) {
+      badges.push({
+        label: 'Wax Type',
+        value: '100% Soy Wax',
+        icon: '🕯️'
+      });
+    } else if (name.match(/(rudraksha|bead)/i) || desc.match(/(bead|mukhi)/i)) {
+      badges.push({
+        label: 'Bead Origin',
+        value: 'Nepali Mukhi',
+        icon: '📿'
+      });
+    }
+
+    // 2. Chipset / Materials
+    const processorMatch = desc.match(/(A\d+\s*(?:Pro|Bionic)?|Snapdragon\s*\d+|A18\s*Chip|A19\s*Chip)/i);
+    if (processorMatch) {
+      badges.push({
+        label: 'Processor',
+        value: processorMatch[0],
+        icon: '⚙️'
+      });
+    } else if (desc.match(/(essential oil|scent|lavender|sandalwood)/i)) {
+      badges.push({
+        label: 'Aroma',
+        value: 'Essential Oils',
+        icon: '🌸'
+      });
+    } else if (desc.match(/(hand-knotted|crafted|handmade)/i)) {
+      badges.push({
+        label: 'Craftsmanship',
+        value: 'Handcrafted',
+        icon: '✨'
+      });
+    }
+
+    // 3. Camera / Capacity
+    const cameraMatch = desc.match(/(\d+MP\s*\+\s*\d+MP|\d+MP\s*Triple|\d+MP\s*Fusion|\d+MP\s*Rear|\d+MP\s*Camera)/i);
+    if (cameraMatch) {
+      badges.push({
+        label: 'Camera',
+        value: cameraMatch[0].replace('Rear', '').replace('Camera', '').trim(),
+        icon: '📷'
+      });
+    } else if (desc.match(/(burn time|burns cleanly)/i)) {
+      badges.push({
+        label: 'Burn Time',
+        value: '30+ Hours',
+        icon: '⏳'
+      });
+    }
+
+    // 4. Memory / Details
+    const ramMatch = desc.match(/(\d+GB\s*RAM|\d+GB\s*ROM|\d+GB\s*Storage|\d+GB)/i);
+    if (ramMatch) {
+      badges.push({
+        label: 'Memory',
+        value: ramMatch[0],
+        icon: '💾'
+      });
+    } else if (prod?.stock > 0) {
+      badges.push({
+        label: 'Availability',
+        value: `${prod.stock} Units`,
+        icon: '📦'
+      });
+    }
+    
+    return badges.slice(0, 4); // return max 4 top badges
+  };
+
+  const specBadges = getProductBadges(product);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
       {/* Back link */}
@@ -203,12 +432,40 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <h3 className="text-sm font-extrabold text-dark-900 uppercase tracking-wider">Product Highlights</h3>
-            <p className="text-sm text-dark-600 leading-relaxed">
-              {product.description || 'Elevate your aesthetic standards with this carefully selected premium product. Designed for durability, maximum utility, and optimized styling in everyday use.'}
-            </p>
+          {/* Spec Badges Grid */}
+          {specBadges.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              {specBadges.map((badge, idx) => (
+                <div key={idx} className="flex items-center gap-2.5 p-3 bg-dark-50 rounded-xl border border-dark-150/40 text-left hover:shadow-sm hover:border-dark-200 transition-all duration-200">
+                  <span className="text-xl shrink-0">{badge.icon}</span>
+                  <div className="space-y-0.5">
+                    <span className="block text-[9px] font-black text-dark-400 uppercase tracking-wider">{badge.label}</span>
+                    <span className="block text-xs font-extrabold text-dark-800 line-clamp-1">{badge.value}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Description & Bulleted Highlights */}
+          <div className="space-y-3.5">
+            <h3 className="text-xs font-black text-dark-900 uppercase tracking-widest border-b border-dark-100 pb-2 text-left">About this item</h3>
+            {highlights.length > 0 ? (
+              <ul className="space-y-2.5 text-xs sm:text-sm text-dark-600 text-left">
+                {highlights.map((highlight, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="text-primary-500 font-extrabold mt-0.5 shrink-0">•</span>
+                    <span className="leading-relaxed font-medium">
+                      {highlight.endsWith('.') ? highlight : `${highlight}.`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs sm:text-sm text-dark-600 leading-relaxed text-left">
+                {parsedData.mainText || product.description}
+              </p>
+            )}
           </div>
 
           {/* Stock state check */}
@@ -300,6 +557,68 @@ const ProductDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* 2. Specifications Table Section (Amazon/Flipkart style) */}
+      <section className="bg-white rounded-3xl border border-dark-100 p-6 sm:p-8 space-y-6 shadow-sm">
+        <div>
+          <h2 className="text-lg font-black text-dark-900 tracking-tight text-left">Product Specifications</h2>
+          <p className="text-xs text-dark-400 mt-0.5 text-left">Complete technical parameters and catalog details</p>
+        </div>
+
+        <div className="space-y-6">
+          {/* Catalog Information Section */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-black text-primary-500 uppercase tracking-widest border-b border-dark-100 pb-2 text-left">
+              Catalog Information
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
+              <div className="grid grid-cols-3 py-2.5 text-xs sm:text-sm text-left border-b border-dark-50/50">
+                <span className="text-dark-400 font-bold pr-2">Brand</span>
+                <span className="col-span-2 text-dark-800 font-extrabold">{product.brand}</span>
+              </div>
+              <div className="grid grid-cols-3 py-2.5 text-xs sm:text-sm text-left border-b border-dark-50/50">
+                <span className="text-dark-400 font-bold pr-2">Category</span>
+                <span className="col-span-2 text-dark-800 font-extrabold">{product.category?.name || 'Curated'}</span>
+              </div>
+              <div className="grid grid-cols-3 py-2.5 text-xs sm:text-sm text-left border-b border-dark-50/50">
+                <span className="text-dark-400 font-bold pr-2">Stock Availability</span>
+                <span className="col-span-2 text-dark-800 font-extrabold">{product.stock} units remaining</span>
+              </div>
+              <div className="grid grid-cols-3 py-2.5 text-xs sm:text-sm text-left border-b border-dark-50/50">
+                <span className="text-dark-400 font-bold pr-2">Model Slug</span>
+                <span className="col-span-2 text-dark-800 font-extrabold font-mono text-xs">{product.slug}</span>
+              </div>
+              <div className="grid grid-cols-3 py-2.5 text-xs sm:text-sm text-left border-b border-dark-50/50">
+                <span className="text-dark-400 font-bold pr-2">Product ID</span>
+                <span className="col-span-2 text-dark-500 font-mono text-[10px] sm:text-xs font-bold">{product._id}</span>
+              </div>
+              <div className="grid grid-cols-3 py-2.5 text-xs sm:text-sm text-left border-b border-dark-50/50">
+                <span className="text-dark-400 font-bold pr-2">Authenticity</span>
+                <span className="col-span-2 text-emerald-600 font-extrabold flex items-center gap-1">
+                  <span className="text-xs">✔</span> 100% Genuine Certified Product
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Dynamic spec sections parsed from description if available */}
+          {parsedData.specSections.length > 0 && parsedData.specSections.map((section, sIdx) => (
+            <div key={sIdx} className="space-y-3 pt-2">
+              <h3 className="text-xs font-black text-primary-500 uppercase tracking-widest border-b border-dark-100 pb-2 text-left">
+                {section.title}
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
+                {section.specs.map((spec, specIdx) => (
+                  <div key={specIdx} className="grid grid-cols-3 py-2.5 text-xs sm:text-sm text-left border-b border-dark-50/50 animate-fade-in">
+                    <span className="text-dark-400 font-bold pr-2">{spec.name}</span>
+                    <span className="col-span-2 text-dark-800 font-extrabold break-words">{spec.value}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Recommended Products Carousel / Grid */}
       {relatedProducts.length > 0 && (

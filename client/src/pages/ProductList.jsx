@@ -161,25 +161,44 @@ const ProductList = () => {
           {/* Category Filter list */}
           <div className="p-5 bg-white rounded-2xl border border-dark-100 shadow-sm">
             <h4 className="text-xs uppercase font-extrabold tracking-wider text-dark-400 mb-4">Categories</h4>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <button
                 onClick={() => updateQueryParam('category', '')}
-                className={`w-full text-left text-sm py-1.5 px-3 rounded-lg font-semibold transition-colors ${
-                  !activeCategory ? 'bg-primary-50 text-primary-500' : 'text-dark-600 hover:bg-dark-50'
+                className={`w-full text-left text-sm py-2 px-3.5 rounded-xl font-bold transition-all flex items-center justify-between group ${
+                  !activeCategory 
+                    ? 'bg-primary-50 text-primary-600 border border-primary-100/50 shadow-xs' 
+                    : 'text-dark-600 hover:bg-dark-50 hover:text-dark-900 border border-transparent'
                 }`}
               >
-                All Products
+                <div className="flex items-center gap-2.5">
+                  <span className="text-base group-hover:scale-110 transition-transform">🏷️</span>
+                  <span>All Products</span>
+                </div>
+                <span className={`text-[10px] font-black uppercase tracking-wider transition-all duration-300 opacity-0 group-hover:opacity-100 ${
+                  !activeCategory ? 'text-primary-500 opacity-100' : 'text-dark-400'
+                }`}>
+                  {!activeCategory ? 'Active' : 'Show'}
+                </span>
               </button>
               {categories.map((cat) => (
                 <button
                   key={cat._id}
                   onClick={() => updateQueryParam('category', cat.slug)}
-                  className={`w-full text-left text-sm py-1.5 px-3 rounded-lg font-semibold transition-colors flex items-center gap-2 ${
-                    activeCategory === cat.slug ? 'bg-primary-50 text-primary-500' : 'text-dark-600 hover:bg-dark-50'
+                  className={`w-full text-left text-sm py-2 px-3.5 rounded-xl font-bold transition-all flex items-center justify-between group ${
+                    activeCategory === cat.slug 
+                      ? 'bg-primary-50 text-primary-600 border border-primary-100/50 shadow-xs' 
+                      : 'text-dark-600 hover:bg-dark-50 hover:text-dark-900 border border-transparent'
                   }`}
                 >
-                  <span>{cat.icon || '✨'}</span>
-                  <span>{cat.name}</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-base group-hover:scale-110 transition-transform">{cat.icon || '✨'}</span>
+                    <span>{cat.name}</span>
+                  </div>
+                  <span className={`text-[10px] font-black uppercase tracking-wider transition-all duration-300 opacity-0 group-hover:opacity-100 ${
+                    activeCategory === cat.slug ? 'text-primary-500 opacity-100' : 'text-dark-400'
+                  }`}>
+                    {activeCategory === cat.slug ? 'Active' : 'Filter'}
+                  </span>
                 </button>
               ))}
             </div>
