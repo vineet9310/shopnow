@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { User, Mail, ShieldAlert, Plus, Trash2, MapPin, AlertCircle, CheckCircle } from 'lucide-react';
 import { selectCurrentUser, updateProfile } from '../redux/slices/authSlice';
+import UserSidebar from '../components/common/UserSidebar';
 import axiosClient from '../utils/axios';
 
 const Profile = () => {
@@ -125,265 +126,284 @@ const Profile = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <h1 className="text-3xl font-extrabold text-dark-900 tracking-tight mb-8">
-        My Profile
-      </h1>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Side: General Profile Edit form */}
-        <div className="lg:col-span-2 glass-card p-6 sm:p-8 bg-white border border-dark-100 shadow-premium">
-          <h3 className="text-lg font-bold text-dark-900 mb-6 flex items-center gap-2">
-            <User size={18} className="text-primary-500" />
-            Account Details
-          </h3>
-
-          <form onSubmit={handleUpdateProfile} className="space-y-4">
-            {profileSuccess && (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
-                <CheckCircle size={18} />
-                <span>{profileSuccess}</span>
-              </div>
-            )}
-            {profileError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
-                <AlertCircle size={18} />
-                <span>{profileError}</span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="form-label">Full Name</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center text-dark-400">
-                    <User size={16} />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="form-input pl-9"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="form-label">Email Address</label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center text-dark-400">
-                    <Mail size={16} />
-                  </div>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="form-input pl-9"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-dark-100 my-6 pt-5">
-              <span className="block text-xs uppercase font-extrabold tracking-wider text-dark-400 mb-4">
-                Change Password (leave blank to keep current)
-              </span>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="form-label">New Password</label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="form-input"
-                    placeholder="••••••••"
-                  />
-                </div>
-
-                <div>
-                  <label className="form-label">Confirm New Password</label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="form-input"
-                    placeholder="••••••••"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-2">
-              <button type="submit" disabled={profileLoading} className="btn-primary">
-                {profileLoading ? 'Updating Details...' : 'Save Profile Details'}
-              </button>
-            </div>
-          </form>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Sidebar */}
+        <div className="lg:col-span-3">
+          <UserSidebar />
         </div>
 
-        {/* Right Side: Saved Addresses manager */}
-        <div className="space-y-6">
-          {/* Address manager card */}
-          <div className="glass-card p-6 bg-white border border-dark-100 shadow-premium">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-lg font-bold text-dark-900 flex items-center gap-2">
-                <MapPin size={18} className="text-primary-500" />
-                Shipping Addresses
+        {/* Right Content */}
+        <div className="lg:col-span-9 space-y-6">
+          <div className="pb-4 border-b border-slate-200/60">
+            <h1 className="text-2xl font-black text-dark-900 tracking-tight flex items-center gap-2">
+              <User className="text-primary-500" size={24} />
+              <span>Personal Settings</span>
+            </h1>
+            <p className="text-xs text-dark-500 font-medium mt-0.5">
+              Configure shipping destinations, primary contact channels, and secure credential overrides
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            
+            {/* Left Side: General Profile Edit form */}
+            <div className="xl:col-span-2 glass-card p-6 sm:p-8 bg-white border border-slate-200/60 shadow-premium rounded-2xl">
+              <h3 className="text-sm font-black uppercase text-dark-900 mb-6 flex items-center gap-2 border-b border-slate-100 pb-3 tracking-wider">
+                <User size={16} className="text-primary-500" />
+                <span>Account Credentials</span>
               </h3>
-              {!showAddressForm && (
-                <button
-                  onClick={() => setShowAddressForm(true)}
-                  className="p-1.5 bg-primary-50 text-primary-500 rounded-lg hover:bg-primary-100 transition-colors"
-                >
-                  <Plus size={16} />
-                </button>
-              )}
-            </div>
 
-            {addressSuccess && (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-3 py-2 rounded-xl flex items-center gap-2 mb-4">
-                <CheckCircle size={15} />
-                <span>{addressSuccess}</span>
-              </div>
-            )}
-            {addressError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2 rounded-xl flex items-center gap-2 mb-4">
-                <AlertCircle size={15} />
-                <span>{addressError}</span>
-              </div>
-            )}
+              <form onSubmit={handleUpdateProfile} className="space-y-4">
+                {profileSuccess && (
+                  <div className="bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs px-4 py-3 rounded-xl flex items-center gap-2 font-bold animate-scale-up">
+                    <CheckCircle size={15} />
+                    <span>{profileSuccess}</span>
+                  </div>
+                )}
+                {profileError && (
+                  <div className="bg-rose-50 border border-rose-100 text-rose-650 text-xs px-4 py-3 rounded-xl flex items-center gap-2 font-bold animate-scale-up">
+                    <AlertCircle size={15} />
+                    <span>{profileError}</span>
+                  </div>
+                )}
 
-            {/* Address Inline Form */}
-            {showAddressForm && (
-              <form onSubmit={handleAddAddress} className="space-y-3 p-4 bg-dark-50 rounded-xl border border-dark-250 mb-4">
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-dark-500">Label (e.g. Home, Work)</label>
-                  <input
-                    type="text"
-                    required
-                    value={label}
-                    onChange={(e) => setLabel(e.target.value)}
-                    className="form-input py-1.5 px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="text-[10px] uppercase font-bold text-dark-500">Street Address</label>
-                  <input
-                    type="text"
-                    required
-                    value={line1}
-                    onChange={(e) => setLine1(e.target.value)}
-                    className="form-input py-1.5 px-3 text-sm"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-dark-500">City</label>
-                    <input
-                      type="text"
-                      required
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="form-input py-1.5 px-3 text-sm"
-                    />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] font-black text-dark-400 uppercase tracking-widest block">Full Name</label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-dark-400 pointer-events-none">
+                        <User size={14} />
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="form-input pl-9 text-xs py-2.5"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-dark-500">State</label>
-                    <input
-                      type="text"
-                      required
-                      value={state}
-                      onChange={(e) => setState(e.target.value)}
-                      className="form-input py-1.5 px-3 text-sm"
-                    />
+
+                  <div className="space-y-1.5">
+                    <label className="text-[9px] font-black text-dark-400 uppercase tracking-widest block">Email Address</label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-dark-400 pointer-events-none">
+                        <Mail size={14} />
+                      </div>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="form-input pl-9 text-xs py-2.5"
+                      />
+                    </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-dark-500">Pincode</label>
-                    <input
-                      type="text"
-                      required
-                      value={pincode}
-                      onChange={(e) => setPincode(e.target.value)}
-                      className="form-input py-1.5 px-3 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] uppercase font-bold text-dark-500">Phone</label>
-                    <input
-                      type="text"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="form-input py-1.5 px-3 text-sm"
-                    />
+
+                <div className="border-t border-slate-100 my-6 pt-5">
+                  <span className="block text-[9px] uppercase font-black tracking-widest text-dark-400 mb-4">
+                    Change Password (leave blank to keep current)
+                  </span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-black text-dark-400 uppercase tracking-widest block">New Password</label>
+                      <input
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="form-input text-xs py-2.5 px-3.5"
+                        placeholder="••••••••"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] font-black text-dark-400 uppercase tracking-widest block">Confirm Password</label>
+                      <input
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="form-input text-xs py-2.5 px-3.5"
+                        placeholder="••••••••"
+                      />
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-2 justify-end pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowAddressForm(false)}
-                    className="btn-secondary py-1.5 px-3 text-xs"
-                  >
-                    Cancel
-                  </button>
-                  <button type="submit" disabled={addressLoading} className="btn-primary py-1.5 px-3 text-xs">
-                    {addressLoading ? 'Saving...' : 'Save Address'}
+
+                <div className="flex justify-end pt-2">
+                  <button type="submit" disabled={profileLoading} className="btn-primary py-2.5 px-5 text-[10px] font-black uppercase tracking-wider shadow-md border-0 rounded-xl cursor-pointer">
+                    {profileLoading ? 'Updating Details...' : 'Save Profile Details'}
                   </button>
                 </div>
               </form>
-            )}
-
-            {/* List of saved addresses */}
-            {currentUser?.addresses && currentUser.addresses.length > 0 ? (
-              <div className="space-y-3">
-                {currentUser.addresses.map((addr) => (
-                  <div
-                    key={addr._id}
-                    className="p-3 border border-dark-250 rounded-xl relative hover:border-primary-200 transition-colors flex gap-2.5"
-                  >
-                    <MapPin className="text-dark-400 mt-1 shrink-0" size={16} />
-                    <div className="text-sm">
-                      <span className="font-bold text-xs uppercase bg-primary-50 text-primary-600 px-2 py-0.5 rounded-full mb-1 inline-block">
-                        {addr.label}
-                      </span>
-                      <p className="text-dark-700 font-medium leading-snug">{addr.line1}</p>
-                      <p className="text-dark-500 text-xs mt-0.5">
-                        {addr.city}, {addr.state} — {addr.pincode}
-                      </p>
-                      <p className="text-dark-500 text-xs mt-0.5 font-bold">Call: {addr.phone}</p>
-                    </div>
-                    <button
-                      onClick={() => handleDeleteAddress(addr._id)}
-                      className="absolute top-3 right-3 text-dark-400 hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="py-8 text-center text-dark-400 text-sm flex flex-col items-center gap-1">
-                <MapPin size={28} className="text-dark-300" />
-                <p>No saved addresses found.</p>
-                <p className="text-xs">Add an address to speed up checkout.</p>
-              </div>
-            )}
-          </div>
-
-          {/* Admin role badge */}
-          {currentUser?.role === 'admin' && (
-            <div className="bg-primary-50 border border-primary-100 rounded-2xl p-4 flex gap-3 text-primary-700">
-              <ShieldAlert className="shrink-0 mt-0.5" size={20} />
-              <div className="text-xs">
-                <span className="font-bold block mb-0.5">Administrator Account:</span>
-                You possess advanced MERN role privileges. You can manage products, view customers, and update order tracking states.
-              </div>
             </div>
-          )}
+
+            {/* Right Side: Saved Addresses manager */}
+            <div className="xl:col-span-1 space-y-6">
+              
+              {/* Address manager card */}
+              <div className="glass-card p-6 bg-white border border-slate-200/60 shadow-premium rounded-2xl">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="text-sm font-black uppercase text-dark-900 flex items-center gap-2 tracking-wider">
+                    <MapPin size={16} className="text-primary-500" />
+                    <span>Saved Addresses</span>
+                  </h3>
+                  {!showAddressForm && (
+                    <button
+                      onClick={() => setShowAddressForm(true)}
+                      className="p-1.5 bg-primary-50 text-primary-500 hover:bg-primary-100 rounded-lg transition-colors border-0 cursor-pointer"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  )}
+                </div>
+
+                {addressSuccess && (
+                  <div className="bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] px-3 py-2 rounded-xl flex items-center gap-2 mb-4 font-bold animate-scale-up">
+                    <CheckCircle size={13} />
+                    <span>{addressSuccess}</span>
+                  </div>
+                )}
+                {addressError && (
+                  <div className="bg-rose-50 border border-rose-100 text-rose-650 text-[10px] px-3 py-2 rounded-xl flex items-center gap-2 mb-4 font-bold animate-scale-up">
+                    <AlertCircle size={13} />
+                    <span>{addressError}</span>
+                  </div>
+                )}
+
+                {/* Address Inline Form */}
+                {showAddressForm && (
+                  <form onSubmit={handleAddAddress} className="space-y-3 p-4 bg-slate-50 rounded-xl border border-slate-200/80 mb-4 animate-scale-up">
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-black uppercase text-dark-500 tracking-wider">Label (e.g. Home, Work)</label>
+                      <input
+                        type="text"
+                        required
+                        value={label}
+                        onChange={(e) => setLabel(e.target.value)}
+                        className="form-input py-2 px-3 text-xs"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-black uppercase text-dark-500 tracking-wider">Street Address</label>
+                      <input
+                        type="text"
+                        required
+                        value={line1}
+                        onChange={(e) => setLine1(e.target.value)}
+                        className="form-input py-2 px-3 text-xs"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black uppercase text-dark-500 tracking-wider">City</label>
+                        <input
+                          type="text"
+                          required
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          className="form-input py-2 px-3 text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black uppercase text-dark-500 tracking-wider">State</label>
+                        <input
+                          type="text"
+                          required
+                          value={state}
+                          onChange={(e) => setState(e.target.value)}
+                          className="form-input py-2 px-3 text-xs"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black uppercase text-dark-500 tracking-wider">Pincode</label>
+                        <input
+                          type="text"
+                          required
+                          value={pincode}
+                          onChange={(e) => setPincode(e.target.value)}
+                          className="form-input py-2 px-3 text-xs"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black uppercase text-dark-500 tracking-wider">Phone</label>
+                        <input
+                          type="text"
+                          required
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          className="form-input py-2 px-3 text-xs"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2 justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddressForm(false)}
+                        className="px-3.5 py-2 border border-slate-200 text-[9px] uppercase tracking-wider font-extrabold text-dark-600 rounded-xl hover:bg-slate-50 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button type="submit" disabled={addressLoading} className="btn-primary py-2 px-3.5 text-[9px] font-black uppercase tracking-wider border-0 rounded-xl">
+                        {addressLoading ? 'Saving...' : 'Save'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* List of saved addresses */}
+                {currentUser?.addresses && currentUser.addresses.length > 0 ? (
+                  <div className="space-y-3">
+                    {currentUser.addresses.map((addr) => (
+                      <div
+                        key={addr._id}
+                        className="p-3.5 border border-slate-200/80 rounded-xl relative hover:border-primary-300 transition-colors flex gap-2.5 bg-white group"
+                      >
+                        <MapPin className="text-dark-400 mt-0.5 shrink-0" size={14} />
+                        <div className="text-xs space-y-0.5">
+                          <span className="font-extrabold text-[9px] uppercase bg-primary-50 border border-primary-100 text-primary-600 px-2 py-0.5 rounded-md mb-1 inline-block">
+                            {addr.label}
+                          </span>
+                          <p className="text-dark-900 font-bold leading-snug">{addr.line1}</p>
+                          <p className="text-dark-500 text-[10px] font-semibold">
+                            {addr.city}, {addr.state} — {addr.pincode}
+                          </p>
+                          <p className="text-dark-500 text-[10px] font-black">📞 {addr.phone}</p>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteAddress(addr._id)}
+                          className="absolute top-3.5 right-3.5 text-dark-400 hover:text-red-500 transition-colors border-0 cursor-pointer"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-8 text-center text-dark-400 text-sm flex flex-col items-center gap-1 border border-dashed border-slate-200 rounded-2xl">
+                    <MapPin size={24} className="text-dark-300 animate-bounce" />
+                    <p className="font-bold text-xs mt-1">No coordinates saved</p>
+                    <p className="text-[10px]">Add shipping details to ease checkouts.</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Admin role privilege warning badge */}
+              {currentUser?.role === 'admin' && (
+                <div className="bg-gradient-to-r from-indigo-500/5 to-primary-500/5 border border-indigo-200/50 rounded-2xl p-4 flex gap-3 text-indigo-700">
+                  <ShieldAlert className="shrink-0 mt-0.5" size={16} />
+                  <div className="text-[10px] leading-relaxed font-semibold">
+                    <span className="font-black block uppercase text-[9px] tracking-wider mb-0.5">Verified Admin Privilege</span>
+                    You possess advanced privilege tokens. Review stats, seed garments, and trigger dispatch sequences from the central operations console.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -391,3 +411,4 @@ const Profile = () => {
 };
 
 export default Profile;
+

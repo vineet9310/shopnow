@@ -411,7 +411,7 @@ const Checkout = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left column: Address and Payment */}
         <div className="lg:col-span-8 space-y-6">
           
@@ -895,7 +895,7 @@ const Checkout = () => {
         </div>
 
         {/* Right column: Cart Summary and Submit button */}
-        <div className="lg:col-span-4 glass-card bg-white border border-dark-100 p-6 space-y-6">
+        <div className="lg:col-span-4 glass-card bg-white border border-dark-100 p-6 space-y-6 lg:sticky lg:top-24 h-fit">
           <h3 className="text-lg font-extrabold text-dark-900 tracking-tight">Order Items</h3>
 
           {/* Mini list of items */}

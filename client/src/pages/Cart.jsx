@@ -122,7 +122,7 @@ const Cart = () => {
         Shopping Cart <span className="text-sm font-medium text-dark-500">({cartItems.length} items)</span>
       </h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Side: Cart Items list */}
         <div className="lg:col-span-8 space-y-4">
           {cartItems.map((item) => {
@@ -231,7 +231,7 @@ const Cart = () => {
         </div>
 
         {/* Right Side: Order Summary Panel */}
-        <div className="lg:col-span-4 glass-card bg-white border border-dark-100 p-6 space-y-6">
+        <div className="lg:col-span-4 glass-card bg-white border border-dark-100 p-6 space-y-6 lg:sticky lg:top-24 h-fit">
           <h3 className="text-lg font-extrabold text-dark-900 tracking-tight">Order Summary</h3>
 
           <div className="space-y-3 text-sm">
